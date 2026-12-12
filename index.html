@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Kiểm Hàng Thông Minh - Kim Khí &amp; Vật Tư</title>
+  <style>
+    :root {
+      --ocean-deep: #071e3d;
+      --ocean-mid: #0c4a6e;
+      --ocean-bright: #0284c7;
+      --cyan-glow: #38bdf8;
+      --glass-bg: rgba(255, 255, 255, 0.14);
+      --glass-bg-strong: rgba(255, 255, 255, 0.22);
+      --glass-border: rgba(255, 255, 255, 0.32);
+      --text-main: #ffffff;
+      --text-sub: rgba(255, 255, 255, 0.82);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #071e3d 0%, #0369a1 38%, #0284c7 65%, #3b82f6 82%, #8b5cf6 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding-bottom: 112px;
+    }
+
+    /* Ambient Rainbow-Ocean Orbs */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(65px);
+      opacity: 0.55;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #38bdf8, #0284c7);
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #a855f7, #ec4899, transparent);
+      top: 32%;
+      right: -90px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #2dd4bf, #38bdf8, #818cf8);
+      bottom: -80px;
+      left: 10%;
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, -30px) scale(1.12); }
+    }
+
+    /* Glass Shimmer Sweep Effect */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: 0 10px 32px rgba(4, 24, 54, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(165, 243, 252, 0.22) 60%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+      animation: glassSweep 6.5s ease-in-out infinite;
+    }
+
+    .glass-card:hover::before,
+    .glass-card.sweep-now::before {
+      animation: glassSweepFast 0.85s ease-out forwards;
+    }
+
+    @keyframes glassSweep {
+      0%, 62% { left: -130%; }
+      100% { left: 165%; }
+    }
+
+    @keyframes glassSweepFast {
+      0% { left: -130%; }
+      100% { left: 165%; }
+    }
+
+    /* Rainbow Prism Border Accent */
+    .prism-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #facc15, #f472b6, #a855f7, #38bdf8);
+      background-size: 200% 100%;
+      animation: rainbowFlow 5s linear infinite;
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* Hero Header */
+    .hero {
+      margin-bottom: 14px;
+    }
+
+    .hero-inner {
+      padding: 18px 18px 16px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.35), rgba(192, 132, 252, 0.35), rgba(244, 114, 182, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .live-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(7, 30, 61, 0.45);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .hero p {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .order-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .order-meta input {
+      flex: 1;
+      background: rgba(7, 30, 61, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .order-meta input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Main Mode Switcher (Picking vs History) */
+    .main-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(7, 30, 61, 0.42);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .main-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.22s ease;
+    }
+
+    .main-nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(168, 85, 247, 0.38));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(4, 24, 54, 0.25);
+    }
+
+    .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    /* Summary Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      padding: 13px 10px;
+      text-align: center;
+      border-radius: 18px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .stat-value.done { color: #6ee7b7; }
+    .stat-value.missing { color: #fde047; }
+
+    /* Progress Bar Card */
+    .progress-card {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(7, 30, 61, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #fde047, #f472b6);
+      background-size: 200% 100%;
+      animation: rainbowFlow 4s linear infinite;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .status-banner.complete {
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+    }
+
+    .status-banner.incomplete {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef3c7;
+    }
+
+    /* Add Item Form */
+    .add-card {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+
+    .form-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 9px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(7, 30, 61, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 10px 11px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .glass-input:focus {
+      border-color: #7dd3fc;
+      background: rgba(7, 30, 61, 0.55);
+    }
+
+    .glass-input::placeholder {
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .btn-add {
+      width: 100%;
+      height: 41px;
+      margin-top: 17px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #071e3d;
+      cursor: pointer;
+      background: linear-gradient(135deg, #7dd3fc 0%, #a5f3fc 45%, #f5d0fe 100%);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-add:active {
+      transform: scale(0.96);
+    }
+
+    /* Filter Tabs & Search */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(7, 30, 61, 0.35);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Item List */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .item-card {
+      padding: 14px 15px;
+      transition: all 0.25s ease;
+    }
+
+    .item-card.is-done {
+      border-color: rgba(110, 231, 183, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(255, 255, 255, 0.12));
+    }
+
+    .item-card.is-over {
+      border-color: rgba(192, 132, 252, 0.75);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.16));
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .item-code {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #e0f2fe;
+      margin-bottom: 4px;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .item-timestamp {
+      font-size: 11px;
+      color: #bae6fd;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-chip {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .chip-missing {
+      background: rgba(245, 158, 11, 0.28);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+    }
+
+    .chip-done {
+      background: rgba(16, 185, 129, 0.32);
+      border: 1px solid rgba(110, 231, 183, 0.65);
+      color: #a7f3d0;
+    }
+
+    .chip-over {
+      background: rgba(168, 85, 247, 0.35);
+      border: 1px solid rgba(232, 121, 249, 0.65);
+      color: #f5d0fe;
+    }
+
+    /* Quantity Stepper & Target Controls */
+    .item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(7, 30, 61, 0.32);
+      padding: 8px 10px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .target-info {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .target-info strong {
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .qty-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .qty-btn.plus {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.45));
+    }
+
+    .picked-input {
+      width: 54px;
+      height: 38px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(7, 30, 61, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 11px;
+      outline: none;
+    }
+
+    .item-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+    }
+
+    .quick-fill-btn {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-fill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(252, 165, 165, 0.35);
+      color: #fecaca;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* History Section Styles */
+    .history-header-card {
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-filter-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .history-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(7, 30, 61, 0.35);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .history-card {
+      padding: 14px 15px;
+      margin-bottom: 11px;
+    }
+
+    .history-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .history-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .history-time-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+    }
+
+    .history-items-box {
+      background: rgba(7, 30, 61, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+
+    .history-item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .history-item-line:last-child {
+      border-bottom: none;
+    }
+
+    .date-group-header {
+      font-size: 12px;
+      font-weight: 800;
+      color: #bae6fd;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 12px 2px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .log-row {
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .log-plus { background: rgba(16, 185, 129, 0.3); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.45); }
+    .log-minus { background: rgba(245, 158, 11, 0.28); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.45); }
+    .log-info { background: rgba(56, 189, 248, 0.28); color: #bae6fd; border: 1px solid rgba(125, 211, 252, 0.45); }
+    .log-del { background: rgba(239, 68, 68, 0.28); color: #fecaca; border: 1px solid rgba(252, 165, 165, 0.45); }
+
+    .log-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .log-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .log-msg {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .log-exact-time {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(7, 30, 61, 0.45);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(253, 224, 71, 0.3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-meta {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .btn-mini:active { transform: scale(0.95); }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 656px;
+      z-index: 20;
+      padding: 9px 10px;
+      border-radius: 20px;
+      background: rgba(7, 30, 61, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      display: flex;
+      gap: 7px;
+    }
+
+    .bottom-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      transition: transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .bottom-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bottom-btn.save-log {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+    }
+
+    .bottom-btn.primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
+      border: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 50;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(7, 30, 61, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="toast" class="toast">Đã cập nhật!</div>
+
+  <div class="container">
+    <!-- Hero Section -->
+    <header class="glass-card hero">
+      <div class="prism-bar"></div>
+      <div class="hero-inner">
+        <div class="hero-top-row">
+          <div class="badge-pill">✨ Ocean Prism • Kiểm Hàng &amp; Lịch Sử</div>
+          <div class="live-clock-pill" id="liveClock">
+            <span class="live-dot"></span>
+            <span id="liveClockText">--:--:-- • --/--/----</span>
+          </div>
+        </div>
+        <h1>Kiểm Kê Lấy Hàng Chuẩn Xác</h1>
+        <p>Tự động ghi lại chính xác <strong>ngày giờ giao dịch</strong> từng lần thêm/bớt số lượng và từng phiếu chốt đơn.</p>
+        <div class="order-meta">
+          <input type="text" id="orderNote" placeholder="Tên đơn hàng / Khách / Ghi chú chuyến lấy hàng..." />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Switcher -->
+    <nav class="main-nav">
+      <button type="button" class="main-nav-btn active" id="navPickingBtn" onclick="switchMainTab('picking')">
+        📦 Đơn Đang Lấy <span class="nav-badge" id="navPickingCount">0</span>
+      </button>
+      <button type="button" class="main-nav-btn" id="navHistoryBtn" onclick="switchMainTab('history')">
+        🕒 Lịch Sử Giao Dịch <span class="nav-badge" id="navHistoryCount">0</span>
+      </button>
+    </nav>
+
+    <!-- ==================== VIEW 1: PICKING LIST ==================== -->
+    <div id="pickingView">
+      <!-- Stats Summary -->
+      <section class="stats-grid">
+        <div class="glass-card stat-box">
+          <div class="stat-label">Tổng Mặt Hàng</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="glass-card stat-box">
+          <div class="stat-label">Đã Lấy Đủ</div>
+          <div class="stat-value done" id="statDone">0</div>
+        </div>
+        <div class="glass-card stat-box">
+          <div class="stat-label">Còn Thiếu</div>
+          <div class="stat-value missing" id="statMissing">0</div>
+        </div>
+      </section>
+
+      <!-- Overall Progress -->
+      <section class="glass-card progress-card" id="progressCard">
+        <div class="progress-header">
+          <span>Tiến độ soạn đơn</span>
+          <span id="progressText">0 / 0 đơn vị (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-banner incomplete" id="statusBanner">
+          ⏳ Chưa có hàng trong danh sách. Thêm món bên dưới để bắt đầu kiểm!
+        </div>
+      </section>
+
+      <!-- Add New Item Form -->
+      <section class="glass-card add-card">
+        <div class="section-title">
+          <span>➕ Thêm Hàng Cần Lấy</span>
+          <button type="button" onclick="loadSampleData()" style="background:none;border:none;color:#bae6fd;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;">+ Nạp mẫu kim khí</button>
+        </div>
+        <form id="addForm" onsubmit="addItem(event)">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Mã hàng (tuỳ chọn)</label>
+              <input type="text" id="inCode" class="glass-input" placeholder="VD: KK-01" />
+            </div>
+            <div class="input-group">
+              <label>Tên hàng hoá *</label>
+              <input type="text" id="inName" class="glass-input" placeholder="VD: Bu lông M10, Đá cắt..." required />
+            </div>
+          </div>
+          <div class="form-grid-bottom">
+            <div class="input-group">
+              <label>Số lượng cần *</label>
+              <input type="number" id="inTarget" class="glass-input" min="1" value="1" required />
+            </div>
+            <div class="input-group">
+              <label>Đơn vị</label>
+              <input type="text" id="inUnit" class="glass-input" placeholder="Cái / Hộp" value="Cái" />
+            </div>
+            <button type="submit" class="btn-add">+ Thêm Vào Đơn</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Search & Filter Tabs -->
+      <div class="controls-bar">
+        <input type="text" id="searchInput" class="glass-input" placeholder="🔍 Tìm nhanh theo tên hoặc mã hàng..." oninput="render()" />
+        <div class="filter-tabs">
+          <button type="button" class="tab-btn active" data-filter="all" onclick="setFilter('all')">Tất cả (<span id="tabAll">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="missing" onclick="setFilter('missing')">Còn thiếu (<span id="tabMissing">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="done" onclick="setFilter('done')">Đã đủ (<span id="tabDone">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Item Cards -->
+      <main class="item-list" id="itemList"></main>
+    </div>
+
+    <!-- ==================== VIEW 2: TRANSACTION HISTORY ==================== -->
+    <div id="historyView" class="hidden">
+      <div class="glass-card history-header-card">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Sổ Lưu Lịch Sử &amp; Thời Gian</div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">Ghi nhận chính xác giờ:phút:giây &amp; ngày của mọi giao dịch.</div>
+        </div>
+        <button type="button" class="delete-btn" onclick="clearAllHistory()">Xoá lịch sử</button>
+      </div>
+
+      <!-- Filter History by Keyword or Date -->
+      <div class="history-filter-row">
+        <input type="text" id="historySearchInput" class="glass-input" placeholder="🔍 Tìm tên hàng, đơn..." oninput="renderHistory()" />
+        <input type="date" id="historyDateFilter" class="glass-input" onchange="renderHistory()" />
+      </div>
+
+      <div class="history-subtabs">
+        <button type="button" class="tab-btn active" id="subSessionsBtn" onclick="switchHistorySubTab('sessions')">
+          🧾 Phiếu Đã Chốt (<span id="countSessions">0</span>)
+        </button>
+        <button type="button" class="tab-btn" id="subLogsBtn" onclick="switchHistorySubTab('logs')">
+          ⚡ Nhật Ký Chi Tiết (<span id="countLogs">0</span>)
+        </button>
+      </div>
+
+      <!-- Saved Order Snapshots -->
+      <div id="sessionsList"></div>
+
+      <!-- Real-time Action Logs -->
+      <div id="logsList" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Actions -->
+  <div class="bottom-bar" id="bottomBarPicking">
+    <button type="button" class="bottom-btn" onclick="resetPicked()">↺ Đặt lại 0</button>
+    <button type="button" class="bottom-btn save-log" onclick="saveOrderSession()">💾 Chốt &amp; Lưu Lịch Sử</button>
+    <button type="button" class="bottom-btn primary" onclick="copyReport()">📋 Copy báo cáo</button>
+  </div>
+
+  <div class="bottom-bar hidden" id="bottomBarHistory">
+    <button type="button" class="bottom-btn" onclick="switchMainTab('picking')">← Quay lại kiểm hàng</button>
+    <button type="button" class="bottom-btn primary" onclick="exportHistoryText()">📋 Copy toàn bộ lịch sử</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ocean_prism_picking_list_v3';
+    const NOTE_KEY = 'ocean_prism_picking_note_v3';
+    const ORDER_START_KEY = 'ocean_prism_order_start_v3';
+    const SESSIONS_KEY = 'ocean_prism_sessions_v3';
+    const LOGS_KEY = 'ocean_prism_logs_v3';
+
+    function getTimeInfo(dateObj = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      const timeOnly = `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+      const dateOnly = `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
+      const isoDate = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+      return {
+        full: `${timeOnly} • ${dateOnly}`,
+        timeOnly,
+        dateOnly,
+        isoDate,
+        ts: dateObj.getTime()
+      };
+    }
+
+    // Live Clock in Header
+    function updateLiveClock() {
+      const info = getTimeInfo(new Date());
+      document.getElementById('liveClockText').textContent = info.full;
+    }
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    let orderStartedAt = localStorage.getItem(ORDER_START_KEY);
+    if (!orderStartedAt) {
+      orderStartedAt = getTimeInfo().full;
+      localStorage.setItem(ORDER_START_KEY, orderStartedAt);
+    }
+
+    const initialNow = getTimeInfo();
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
+      { id: 1, code: 'BL-M10', name: 'Bu lông inox M10x50', target: 20, picked: 12, unit: 'Con', updatedAt: initialNow.full },
+      { id: 2, code: 'DC-100', name: 'Đá cắt sắt 100mm Hải Dương', target: 10, picked: 10, unit: 'Viên', updatedAt: initialNow.full },
+      { id: 3, code: 'KL-04', name: 'Khóa lục giác bộ 9 cây', target: 3, picked: 0, unit: 'Bộ', updatedAt: initialNow.full }
+    ];
+
+    let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+    let logs = JSON.parse(localStorage.getItem(LOGS_KEY) || '[]');
+
+    let currentFilter = 'all';
+    let currentMainTab = 'picking';
+    let currentHistorySubTab = 'sessions';
+
+    const orderNoteEl = document.getElementById('orderNote');
+    orderNoteEl.value = localStorage.getItem(NOTE_KEY) || '';
+    orderNoteEl.addEventListener('input', () => {
+      localStorage.setItem(NOTE_KEY, orderNoteEl.value);
+    });
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function recordLog(type, title, detail) {
+      const t = getTimeInfo();
+      logs.unshift({
+        id: Date.now() + Math.random(),
+        type, // 'plus' | 'minus' | 'info' | 'del'
+        title,
+        detail,
+        orderNote: orderNoteEl.value.trim() || 'Đơn hiện tại',
+        time: t.full,
+        timeOnly: t.timeOnly,
+        dateOnly: t.dateOnly,
+        isoDate: t.isoDate,
+        ts: t.ts
+      });
+      if (logs.length > 300) logs.length = 300;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function triggerSweep(el) {
+      if (!el) return;
+      el.classList.remove('sweep-now');
+      void el.offsetWidth;
+      el.classList.add('sweep-now');
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const isPicking = tab === 'picking';
+      document.getElementById('pickingView').classList.toggle('hidden', !isPicking);
+      document.getElementById('historyView').classList.toggle('hidden', isPicking);
+      document.getElementById('bottomBarPicking').classList.toggle('hidden', !isPicking);
+      document.getElementById('bottomBarHistory').classList.toggle('hidden', isPicking);
+
+      document.getElementById('navPickingBtn').classList.toggle('active', isPicking);
+      document.getElementById('navHistoryBtn').classList.toggle('active', !isPicking);
+      renderHistory();
+    }
+
+    function switchHistorySubTab(sub) {
+      currentHistorySubTab = sub;
+      const isSessions = sub === 'sessions';
+      document.getElementById('sessionsList').classList.toggle('hidden', !isSessions);
+      document.getElementById('logsList').classList.toggle('hidden', isSessions);
+      document.getElementById('subSessionsBtn').classList.toggle('active', isSessions);
+      document.getElementById('subLogsBtn').classList.toggle('active', !isSessions);
+    }
+
+    function addItem(e) {
+      e.preventDefault();
+      const code = document.getElementById('inCode').value.trim();
+      const name = document.getElementById('inName').value.trim();
+      const target = Math.max(1, parseInt(document.getElementById('inTarget').value, 10) || 1);
+      const unit = document.getElementById('inUnit').value.trim() || 'Cái';
+
+      if (!name) return;
+
+      const t = getTimeInfo();
+      if (items.length === 0) {
+        orderStartedAt = t.full;
+        localStorage.setItem(ORDER_START_KEY, orderStartedAt);
+      }
+
+      const finalCode = code || `SP-${String(items.length + 1).padStart(2, '0')}`;
+      items.unshift({
+        id: Date.now(),
+        code: finalCode,
+        name,
+        target,
+        picked: 0,
+        unit,
+        updatedAt: t.full
+      });
+
+      recordLog('info', `Thêm mới: [${finalCode}] ${name}`, `Số lượng cần lấy: ${target} ${unit}`);
+
+      document.getElementById('inCode').value = '';
+      document.getElementById('inName').value = '';
+      document.getElementById('inTarget').value = '1';
+
+      save();
+      render();
+      showToast(`Đã thêm "${name}" lúc ${t.timeOnly}`);
+    }
+
+    function changeQty(id, delta) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const prev = item.picked;
+      const next = Math.max(0, prev + delta);
+      if (next === prev) return;
+
+      const t = getTimeInfo();
+      item.picked = next;
+      item.updatedAt = t.full;
+
+      const diff = next - prev;
+      const statusNote = item.picked === item.target
+        ? 'ĐÃ ĐỦ'
+        : (item.picked > item.target ? `Dư ${item.picked - item.target}` : `Còn thiếu ${item.target - item.picked}`);
+
+      recordLog(
+        diff > 0 ? 'plus' : 'minus',
+        `${diff > 0 ? '+' : ''}${diff} ${item.unit} • ${item.name}`,
+        `Đã lấy: ${prev} → ${next}/${item.target} ${item.unit} (${statusNote})`
+      );
+
+      save();
+      render();
+
+      const card = document.querySelector(`[data-id="${id}"]`);
+      triggerSweep(card);
+
+      if (item.picked === item.target) {
+        showToast(`✅ Đã lấy đủ: ${item.name} (${t.timeOnly})`);
+      } else if (item.picked > item.target) {
+        showToast(`⚠️ Đang dư ${item.picked - item.target} ${item.unit}: ${item.name}`);
+      }
+    }
+
+    function setExactPicked(id, val) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const prev = item.picked;
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      if (num === prev) return;
+
+      const t = getTimeInfo();
+      item.picked = num;
+      item.updatedAt = t.full;
+
+      const diff = num - prev;
+      recordLog(
+        diff >= 0 ? 'plus' : 'minus',
+        `Sửa số lượng (${diff >= 0 ? '+' : ''}${diff}) • ${item.name}`,
+        `Đã lấy: ${prev} → ${num}/${item.target} ${item.unit}`
+      );
+      save();
+      render();
+    }
+
+    function fillTarget(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const prev = item.picked;
+      const t = getTimeInfo();
+      item.picked = item.target;
+      item.updatedAt = t.full;
+
+      recordLog(
+        'plus',
+        `⚡ Lấy đủ nhanh • ${item.name}`,
+        `Đã lấy: ${prev} → ${item.target}/${item.target} ${item.unit} (ĐÃ ĐỦ)`
+      );
+      save();
+      render();
+      showToast(`✅ Đã lấy đủ ${item.target} ${item.unit} lúc ${t.timeOnly}`);
+    }
+
+    function deleteItem(id) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        recordLog('del', `Xoá mặt hàng: ${item.name}`, `Lúc xoá đã lấy ${item.picked}/${item.target} ${item.unit}`);
+      }
+      items = items.filter(i => i.id !== id);
+      save();
+      render();
+      showToast('🗑️ Đã xoá mặt hàng');
+    }
+
+    function resetPicked() {
+      if (!items.length) return;
+      const t = getTimeInfo();
+      items.forEach(i => {
+        i.picked = 0;
+        i.updatedAt = t.full;
+      });
+      orderStartedAt = t.full;
+      localStorage.setItem(ORDER_START_KEY, orderStartedAt);
+
+      recordLog('minus', 'Đặt lại toàn bộ số đã lấy về 0', `Áp dụng cho ${items.length} mặt hàng`);
+      save();
+      render();
+      triggerSweep(document.getElementById('progressCard'));
+      showToast(`↺ Đã đặt lại về 0 lúc ${t.timeOnly}`);
+    }
+
+    function saveOrderSession() {
+      if (!items.length) {
+        showToast('Danh sách trống, chưa có gì để lưu!');
+        return;
+      }
+      const t = getTimeInfo();
+      const note = orderNoteEl.value.trim() || `Phiếu kiểm hàng #${sessions.length + 1}`;
+      const doneCount = items.filter(i => i.picked >= i.target).length;
+      const missingCount = items.length - doneCount;
+
+      const snapshot = {
+        id: Date.now(),
+        title: note,
+        startedAt: orderStartedAt || t.full,
+        savedAt: t.full,
+        dateOnly: t.dateOnly,
+        isoDate: t.isoDate,
+        totalItems: items.length,
+        doneCount,
+        missingCount,
+        items: JSON.parse(JSON.stringify(items))
+      };
+
+      sessions.unshift(snapshot);
+      recordLog(
+        'info',
+        `💾 Chốt phiếu vào lịch sử: "${note}"`,
+        `Bắt đầu: ${snapshot.startedAt} → Chốt lúc: ${t.full} (${doneCount}/${items.length} món đủ)`
+      );
+      save();
+      renderHistory();
+      updateNavBadges();
+      showToast(`💾 Đã chốt phiếu lúc ${t.timeOnly}!`);
+    }
+
+    function restoreSession(sessionId) {
+      const s = sessions.find(x => x.id === sessionId);
+      if (!s) return;
+      const t = getTimeInfo();
+      items = JSON.parse(JSON.stringify(s.items));
+      orderNoteEl.value = s.title;
+      orderStartedAt = t.full;
+      localStorage.setItem(NOTE_KEY, s.title);
+      localStorage.setItem(ORDER_START_KEY, orderStartedAt);
+
+      recordLog('info', `↩️ Khôi phục đơn từ lịch sử: "${s.title}"`, `Nạp lại ${items.length} mặt hàng (phiếu gốc: ${s.savedAt})`);
+      save();
+      render();
+      switchMainTab('picking');
+      showToast(`↩️ Đã nạp lại "${s.title}" để kiểm tiếp!`);
+    }
+
+    function deleteSession(sessionId) {
+      sessions = sessions.filter(x => x.id !== sessionId);
+      save();
+      renderHistory();
+      updateNavBadges();
+      showToast('🗑️ Đã xoá phiếu lịch sử');
+    }
+
+    function clearAllHistory() {
+      if (!sessions.length && !logs.length) {
+        showToast('Lịch sử đang trống!');
+        return;
+      }
+      sessions = [];
+      logs = [];
+      save();
+      renderHistory();
+      updateNavBadges();
+      showToast('🗑️ Đã xoá toàn bộ lịch sử giao dịch');
+    }
+
+    function loadSampleData() {
+      const t = getTimeInfo();
+      const samples = [
+        { id: Date.now() + 1, code: 'VT-12', name: 'Vít bắn tôn mạ kẽm 5cm', target: 50, picked: 0, unit: 'Con', updatedAt: t.full },
+        { id: Date.now() + 2, code: 'BM-08', name: 'Bản lề lá inox 304 dày 2mm', target: 6, picked: 0, unit: 'Cặp', updatedAt: t.full },
+        { id: Date.now() + 3, code: 'KD-02', name: 'Keo dán sắt AB 2 thành phần', target: 4, picked: 0, unit: 'Bộ', updatedAt: t.full }
+      ];
+      items = [...samples, ...items];
+      recordLog('info', 'Nạp 3 mẫu vật tư kim khí', 'Vít bắn tôn, Bản lề lá, Keo dán sắt AB');
+      save();
+      render();
+      showToast('✨ Đã nạp thêm 3 mẫu vật tư kim khí');
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('#pickingView .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      render();
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function copyReport() {
+      if (!items.length) {
+        showToast('Danh sách đang trống!');
+        return;
+      }
+      const now = getTimeInfo();
+      const note = orderNoteEl.value.trim();
+      const missingItems = items.filter(i => i.picked < i.target);
+      const doneItems = items.filter(i => i.picked >= i.target);
+
+      let lines = [];
+      lines.push(`📦 BÁO CÁO KIỂM HÀNG${note ? ' - ' + note : ''}`);
+      lines.push(`Bắt đầu lấy: ${orderStartedAt}`);
+      lines.push(`Xuất báo cáo: ${now.full}`);
+      lines.push(`Tổng: ${doneItems.length}/${items.length} mặt hàng đã đủ`);
+      lines.push('');
+
+      if (missingItems.length > 0) {
+        lines.push(`⚠️ CÒN THIẾU (${missingItems.length} món):`);
+        missingItems.forEach(i => {
+          lines.push(`- [${i.code}] ${i.name}: đã lấy ${i.picked}/${i.target} ${i.unit} (thiếu ${i.target - i.picked}) • Cập nhật: ${i.updatedAt || now.full}`);
+        });
+        lines.push('');
+      } else {
+        lines.push('🎉 ĐÃ LẤY ĐỦ 100% TẤT CẢ MẶT HÀNG!');
+        lines.push('');
+      }
+
+      if (doneItems.length > 0) {
+        lines.push(`✅ ĐÃ LẤY ĐỦ (${doneItems.length} món):`);
+        doneItems.forEach(i => {
+          const extra = i.picked > i.target ? ` (dư ${i.picked - i.target})` : '';
+          lines.push(`- [${i.code}] ${i.name}: ${i.picked}/${i.target} ${i.unit}${extra} • Lúc: ${i.updatedAt || now.full}`);
+        });
+      }
+
+      copyToClipboard(lines.join('
+'), '📋 Đã sao chép báo cáo kèm thời gian!');
+    }
+
+    function exportHistoryText() {
+      if (!sessions.length && !logs.length) {
+        showToast('Chưa có dữ liệu lịch sử để copy!');
+        return;
+      }
+      let out = [`🕒 LỊCH SỬ GIAO DỊCH KIỂM HÀNG (Xuất lúc ${getTimeInfo().full})`, '================================================'];
+      if (sessions.length) {
+        out.push(`
+🧾 CÁC PHIẾU ĐÃ CHỐT (${sessions.length}):`);
+        sessions.forEach((s, idx) => {
+          out.push(`
+${idx + 1}. ${s.title}`);
+          out.push(`   Bắt đầu: ${s.startedAt || s.savedAt} | Chốt đơn: ${s.savedAt}`);
+          out.push(`   Kết quả: ${s.doneCount}/${s.totalItems} món đủ | ${s.missingCount} món thiếu`);
+          s.items.forEach(it => {
+            const diff = it.target - it.picked;
+            const tag = diff === 0 ? 'Đủ' : (diff > 0 ? `Thiếu ${diff}` : `Dư ${Math.abs(diff)}`);
+            out.push(`   - [${it.code}] ${it.name}: ${it.picked}/${it.target} ${it.unit} (${tag}) [${it.updatedAt || s.savedAt}]`);
+          });
+        });
+      }
+      if (logs.length) {
+        out.push(`
+⚡ NHẬT KÝ THAO TÁC CHI TIẾT (${Math.min(logs.length, 50)} giao dịch gần nhất):`);
+        logs.slice(0, 50).forEach(l => {
+          out.push(`- [${l.time}] (${l.orderNote}) ${l.title} → ${l.detail}`);
+        });
+      }
+      copyToClipboard(out.join('
+'), '📋 Đã sao chép toàn bộ lịch sử & thời gian!');
+    }
+
+    function updateNavBadges() {
+      document.getElementById('navPickingCount').textContent = items.length;
+      document.getElementById('navHistoryCount').textContent = sessions.length;
+    }
+
+    function renderHistory() {
+      updateNavBadges();
+      const q = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
+      const dateFilter = document.getElementById('historyDateFilter')?.value || '';
+
+      const filteredSessions = sessions.filter(s => {
+        if (dateFilter && s.isoDate !== dateFilter) return false;
+        if (!q) return true;
+        const matchTitle = s.title.toLowerCase().includes(q) || (s.savedAt || '').toLowerCase().includes(q);
+        const matchItem = s.items.some(it => it.name.toLowerCase().includes(q) || it.code.toLowerCase().includes(q));
+        return matchTitle || matchItem;
+      });
+
+      const filteredLogs = logs.filter(l => {
+        if (dateFilter && l.isoDate !== dateFilter) return false;
+        if (!q) return true;
+        return l.title.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q) || l.orderNote.toLowerCase().includes(q);
+      });
+
+      document.getElementById('countSessions').textContent = filteredSessions.length;
+      document.getElementById('countLogs').textContent = filteredLogs.length;
+
+      const sessionsEl = document.getElementById('sessionsList');
+      if (!filteredSessions.length) {
+        sessionsEl.innerHTML = `<div class="glass-card empty-state">Không tìm thấy phiếu đã chốt nào.<br/>Bấm nút <strong>"💾 Chốt &amp; Lưu Lịch Sử"</strong> ở thanh dưới cùng để lưu đơn kèm mốc thời gian!</div>`;
+      } else {
+        sessionsEl.innerHTML = filteredSessions.map(s => {
+          const isAllDone = s.missingCount === 0;
+          const badgeClass = isAllDone ? 'chip-done' : 'chip-missing';
+          const badgeText = isAllDone ? '✓ Đủ 100%' : `Thiếu ${s.missingCount} món`;
+
+          const rows = s.items.map(it => {
+            const diff = it.target - it.picked;
+            let statusColor = '#fde047';
+            let statusStr = `Thiếu ${diff}`;
+            if (diff === 0) { statusColor = '#6ee7b7'; statusStr = 'Đủ'; }
+            else if (diff < 0) { statusColor = '#e879f9'; statusStr = `Dư ${Math.abs(diff)}`; }
+
+            return `
+              <div class="history-item-line">
+                <div>
+                  <div><strong>[${escapeHtml(it.code)}]</strong> ${escapeHtml(it.name)}</div>
+                  ${it.updatedAt ? `<div style="font-size:10.5px;color:#bae6fd;">🕒 Cập nhật: ${escapeHtml(it.updatedAt)}</div>` : ''}
+                </div>
+                <span style="white-space:nowrap;color:${statusColor};font-weight:700;">
+                  ${it.picked}/${it.target} ${escapeHtml(it.unit)} (${statusStr})
+                </span>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <article class="glass-card history-card">
+              <div class="history-card-top">
+                <div>
+                  <div class="history-title">${escapeHtml(s.title)}</div>
+                  <div class="history-time-grid">
+                    ${s.startedAt ? `<span class="time-badge">▶️ Bắt đầu: ${escapeHtml(s.startedAt)}</span>` : ''}
+                    <span class="time-badge">💾 Chốt lúc: ${escapeHtml(s.savedAt)}</span>
+                  </div>
+                </div>
+                <span class="status-chip ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="history-items-box">${rows}</div>
+              <div class="item-actions-row">
+                <button type="button" class="btn-mini" onclick="restoreSession(${s.id})">↩️ Nạp lại đơn này</button>
+                <button type="button" class="delete-btn" onclick="deleteSession(${s.id})">Xoá phiếu</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      const logsEl = document.getElementById('logsList');
+      if (!filteredLogs.length) {
+        logsEl.innerHTML = `<div class="glass-card empty-state">Chưa có nhật ký thao tác nào phù hợp.</div>`;
+      } else {
+        // Group logs by date (dateOnly)
+        const groups = {};
+        filteredLogs.forEach(l => {
+          const dKey = l.dateOnly || (l.time ? l.time.split('•')[1]?.trim() : 'Hôm nay');
+          if (!groups[dKey]) groups[dKey] = [];
+          groups[dKey].push(l);
+        });
+
+        logsEl.innerHTML = Object.entries(groups).map(([dateLabel, dayLogs]) => {
+          const rowsHtml = dayLogs.map(l => {
+            let iconClass = 'log-info';
+            let iconText = '•';
+            if (l.type === 'plus') { iconClass = 'log-plus'; iconText = '+'; }
+            else if (l.type === 'minus') { iconClass = 'log-minus'; iconText = '−'; }
+            else if (l.type === 'del') { iconClass = 'log-del'; iconText = '×'; }
+
+            const shortTime = l.timeOnly || (l.time ? l.time.split('•')[0]?.trim() : '');
+
+            return `
+              <div class="glass-card log-row">
+                <div class="log-icon ${iconClass}">${iconText}</div>
+                <div class="log-body">
+                  <div class="log-top-line">
+                    <div class="log-msg">${escapeHtml(l.title)}</div>
+                    <span class="log-exact-time">🕒 ${escapeHtml(shortTime)}</span>
+                  </div>
+                  <div class="log-meta">${escapeHtml(l.detail)}</div>
+                  <div class="log-meta" style="color:#bae6fd;margin-top:2px;">📁 ${escapeHtml(l.orderNote)} • ${escapeHtml(l.time)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="date-group-header">📅 Ngày ${escapeHtml(dateLabel)} (${dayLogs.length} giao dịch)</div>
+            ${rowsHtml}
+          `;
+        }).join('');
+      }
+    }
+
+    function render() {
+      updateNavBadges();
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const totalCount = items.length;
+      const doneCount = items.filter(i => i.picked >= i.target).length;
+      const missingCount = totalCount - doneCount;
+
+      document.getElementById('statTotal').textContent = totalCount;
+      document.getElementById('statDone').textContent = doneCount;
+      document.getElementById('statMissing').textContent = missingCount;
+
+      document.getElementById('tabAll').textContent = totalCount;
+      document.getElementById('tabMissing').textContent = missingCount;
+      document.getElementById('tabDone').textContent = doneCount;
+
+      const totalTargetUnits = items.reduce((sum, i) => sum + i.target, 0);
+      const totalPickedCapped = items.reduce((sum, i) => sum + Math.min(i.picked, i.target), 0);
+      const pct = totalTargetUnits > 0 ? Math.round((totalPickedCapped / totalTargetUnits) * 100) : 0;
+
+      document.getElementById('progressText').textContent = `${totalPickedCapped} / ${totalTargetUnits} đơn vị (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const banner = document.getElementById('statusBanner');
+      if (totalCount === 0) {
+        banner.className = 'status-banner incomplete';
+        banner.innerHTML = '⏳ Chưa có hàng trong danh sách. Thêm món bên dưới để bắt đầu kiểm!';
+      } else if (missingCount === 0) {
+        banner.className = 'status-banner complete';
+        banner.innerHTML = '🎉 Tuyệt vời! Bạn đã lấy ĐỦ 100% tất cả mặt hàng trong đơn.';
+      } else {
+        const totalMissingUnits = items.reduce((sum, i) => sum + Math.max(0, i.target - i.picked), 0);
+        banner.className = 'status-banner incomplete';
+        banner.innerHTML = `⚠️ Còn thiếu <strong>${missingCount} mặt hàng</strong> (tổng ${totalMissingUnits} đơn vị chưa lấy đủ).`;
+      }
+
+      const filtered = items.filter(item => {
+        const matchesQuery = !query || item.name.toLowerCase().includes(query) || item.code.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (currentFilter === 'missing') return item.picked < item.target;
+        if (currentFilter === 'done') return item.picked >= item.target;
+        return true;
+      });
+
+      const listEl = document.getElementById('itemList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="glass-card empty-state">Không có mặt hàng nào ở mục này.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const diff = item.target - item.picked;
+        let cardState = '';
+        let chipClass = 'chip-missing';
+        let chipText = `Thiếu ${diff} ${item.unit}`;
+
+        if (diff === 0) {
+          cardState = 'is-done';
+          chipClass = 'chip-done';
+          chipText = '✓ Đã lấy đủ';
+        } else if (diff < 0) {
+          cardState = 'is-over';
+          chipClass = 'chip-over';
+          chipText = `Dư ${Math.abs(diff)} ${item.unit}`;
+        }
+
+        return `
+          <article class="glass-card item-card ${cardState}" data-id="${item.id}">
+            <div class="item-top">
+              <div>
+                <span class="item-code">${escapeHtml(item.code)}</span>
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                ${item.updatedAt ? `<div class="item-timestamp">🕒 Cập nhật gần nhất: ${escapeHtml(item.updatedAt)}</div>` : ''}
+              </div>
+              <span class="status-chip ${chipClass}">${chipText}</span>
+            </div>
+
+            <div class="item-controls">
+              <div class="target-info">
+                Cần lấy: <strong>${item.target}</strong> ${escapeHtml(item.unit)}
+              </div>
+              <div class="stepper">
+                <button type="button" class="qty-btn minus" onclick="changeQty(${item.id}, -1)" aria-label="Bớt">−</button>
+                <input type="number" class="picked-input" min="0" value="${item.picked}" onchange="setExactPicked(${item.id}, this.value)" />
+                <button type="button" class="qty-btn plus" onclick="changeQty(${item.id}, 1)" aria-label="Thêm">+</button>
+              </div>
+            </div>
+
+            <div class="item-actions-row">
+              ${diff > 0
+                ? `<button type="button" class="quick-fill-btn" onclick="fillTarget(${item.id})">⚡ Lấy đủ (${item.target})</button>`
+                : `<span style="color:#a7f3d0;font-weight:600;">✔ Hoàn tất món này</span>`
+              }
+              <button type="button" class="delete-btn" onclick="deleteItem(${item.id})">Xoá</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    render();
+    renderHistory();
+  </script>
+</body>
+</html>
